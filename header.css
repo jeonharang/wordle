@@ -1,0 +1,29 @@
+header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-bottom: 2px solid #d3d6da;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.header_left img,
+.header_icon_bar img {
+  width: 20px;
+  height: 20px;
+}
+.header_icon_bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-left: auto;
+  width: auto;
+  overflow: visible;
+}
