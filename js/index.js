@@ -14,7 +14,7 @@ function appStart() {
   };
   const nextLine = () => {
     //다음줄로 바꿔주기
-    if (attempts === 6) return gameover; //6번째 신호이면 nextline안가고 게임오버시키기
+    if (attempt === 6) return gameover; //6번째 신호이면 nextline안가고 게임오버시키기
     attempt += 1;
     index = 0;
   };
@@ -35,8 +35,15 @@ function appStart() {
       if (입력한_글자 === 정답_글자) {
         맞은_갯수 += 1;
         block.style.background = "#6AAA64";
-      } else if (정답.includes(입력한_글자)) block.style.background = "#C9B458";
-      else block.style.background = "#787C7E";
+        updateKeyboardColor(입력한_글자, "#6AAA64"); //키보드색
+      } else if (정답.includes(입력한_글자)) {
+        block.style.background = "#C9B458";
+        updateKeyboardColor(입력한_글자, "#C9B458"); //키보드색
+      } else {
+        block.style.background = "#787C7E";
+        updateKeyboardColor(입력한_글자, "#787C7E"); //키보드색
+      }
+
       block.style.color = "white";
     }
     if (맞은_갯수 === 5) gameover();
@@ -76,6 +83,58 @@ function appStart() {
 
     if (index === 5) return; //index가 5가되면 리턴해서 아래 함수 시행 안됨
   };
+  //키보드 색상 함수
+  const updateKeyboardColor = (key, color) => {
+    const keyElement = document.querySelector(`[data-key='${key}']`);
+    if (!keyElement) return;
+
+    keyElement.classList.remove("key-correct", "key-wrong", "key-exist");
+    if (color === "#6AAA64") keyElement.classList.add("key-correct");
+    else if (color === "#C9B458") keyElement.classList.add("key-exist");
+    else keyElement.classList.add("key-wrong");
+  };
+  //화면 키보드 클릭 처리 함수
+  const handleClickKey = (event) => {
+    const key = event.currentTarget.dataset.key; // 클릭한 키의 data-key값
+
+    if (key === "BACK") {
+      if (index > 0) {
+        const preBlock = document.querySelector(
+          `.board-column[data-index='${attempt}${index - 1}']`
+        );
+        preBlock.innerText = "";
+        index -= 1;
+      }
+      return;
+    }
+
+    if (key === "ENTER") {
+      if (index === 5) handleEnterKey();
+      return;
+    }
+
+    if (index < 5 && /^[A-Z]$/.test(key)) {
+      const thisBlock = document.querySelector(
+        `.board-column[data-index='${attempt}${index}']`
+      );
+      thisBlock.innerText = key;
+      index += 1;
+    }
+  };
+  //게임 시작할 때 기존 키보드 색 초기화
+  document
+    .querySelectorAll(".keyboard-column, .keyboard-column_wide")
+    .forEach((key) => {
+      key.classList.remove("key-correct", "key-exist", "key-wrong"); // ← 추가됨
+    });
+
+  //화면 키보드 요소 선택 , 클릭 이벤트 등록
+  const keyboardKeys = document.querySelectorAll(
+    ".keyboard-column, .keyboard-column_wide"
+  );
+  keyboardKeys.forEach((key) => {
+    key.addEventListener("click", handleClickKey);
+  });
 
   const startTimer = () => {
     const 시작_시간 = new Date();
