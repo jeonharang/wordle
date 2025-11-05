@@ -25,6 +25,7 @@ function appStart() {
   }; //게임종료 조건
   const handleEnterKey = () => {
     let 맞은_갯수 = 0;
+    let isCorrect = true; //  정답 여부 체크용
 
     for (let i = 0; i < 5; i++) {
       const block = document.querySelector(
@@ -39,16 +40,39 @@ function appStart() {
       } else if (정답.includes(입력한_글자)) {
         block.style.background = "#C9B458";
         updateKeyboardColor(입력한_글자, "#C9B458"); //키보드색
+        isCorrect = false; //하나라도 다르면
       } else {
         block.style.background = "#787C7E";
         updateKeyboardColor(입력한_글자, "#787C7E"); //키보드색
+        isCorrect = false; //하나라도 다르면
       }
 
       block.style.color = "white";
     }
-    if (맞은_갯수 === 5) gameover();
-    else nextLine();
+    //애니메이션
+    const currentRow = document.querySelectorAll(
+      `.board-column[data-index^='${attempt}']`
+    );
+
+    if (isCorrect) {
+      currentRow.forEach((block) => {
+        block.classList.add("correct-bounce"); // ✅ 정답 효과
+      });
+      setTimeout(() => {
+        currentRow.forEach((block) => block.classList.remove("correct-bounce"));
+      }, 600);
+      gameover(); // ✅ 정답이면 게임 종료
+    } else {
+      currentRow.forEach((block) => {
+        block.classList.add("wrong-shake"); // ✅ 오답 효과
+      });
+      setTimeout(() => {
+        currentRow.forEach((block) => block.classList.remove("wrong-shake"));
+      }, 500);
+      nextLine(); // 오답이면 다음 줄로
+    }
   };
+
   //엔터키
   //정답확인
 
